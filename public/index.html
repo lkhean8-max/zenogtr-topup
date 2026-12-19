@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZENO STORE — Modern Physical & Digital E-Commerce</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Config Warning Banner -->
+  <div id="config-banner" class="hidden bg-amber-500 text-slate-950 text-xs font-semibold px-4 py-2 text-center">
+    Firebase placeholders detected in <code>public/js/firebase-config.js</code>. Add your Firebase project keys to enable live sync.
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 card-surface border-x-0 border-t-0 backdrop-blur-md bg-opacity-90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button data-nav="shop" class="flex items-center gap-2.5 shrink-0">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg">Z</span>
+        <span id="brand-name" class="font-extrabold text-lg tracking-tight">ZENO STORE</span>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-1">
+        <button data-nav="shop" class="px-3.5 py-2 rounded-xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Shop</button>
+        <button data-nav="wishlist" class="px-3.5 py-2 rounded-xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5">
+          Wishlist
+          <span id="wish-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-rose-500 text-white">0</span>
+        </button>
+        <button data-nav="orders" class="px-3.5 py-2 rounded-xl text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Orders</button>
+        <a href="/admin.html" class="px-3.5 py-2 rounded-xl text-sm font-medium muted-text hover:text-indigo-600">Admin</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="theme-toggle" aria-label="Toggle theme" class="w-9 h-9 rounded-xl surface-alt flex items-center justify-center text-sm hover:opacity-80">
+          ◐
+        </button>
+        <button id="open-cart-btn" class="relative px-3.5 py-2 rounded-xl surface-alt text-sm font-semibold hover:opacity-80 flex items-center gap-1.5">
+          <span>Cart</span>
+          <span id="cart-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-indigo-600 text-white">0</span>
+        </button>
+        <div id="auth-controls" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+    <!-- SHOP VIEW -->
+    <section id="view-shop" class="space-y-8">
+      <!-- Hero -->
+      <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-8 sm:p-12 shadow-lg">
+        <div class="max-w-2xl">
+          <div class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold uppercase tracking-wider mb-4">
+            Physical &amp; Digital Storefront
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+            Shop Smarter with Real-Time Inventory
+          </h1>
+          <p class="mt-4 text-sm sm:text-base text-indigo-100">
+            Browse curated physical products and instant digital goods powered by Firebase Authentication, Firestore, and secure server-side checkout.
+          </p>
+        </div>
+      </div>
+
+      <!-- Categories -->
+      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- Search & Filter Bar -->
+      <div class="card-surface rounded-2xl p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <input id="search-input" type="search" placeholder="Search products, SKU, description..."
+          class="px-4 py-2.5 rounded-xl border border-theme card-surface text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="filter-type" class="px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm">
+          <option value="all">All Types (Physical &amp; Digital)</option>
+          <option value="physical">Physical Products</option>
+          <option value="digital">Digital Products</option>
+        </select>
+        <input id="filter-max-price" type="number" min="0" step="0.01" placeholder="Max price ($)"
+          class="px-4 py-2.5 rounded-xl border border-theme card-surface text-sm outline-none focus:ring-2 focus:ring-indigo-500" />
+        <select id="filter-sort" class="px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm">
+          <option value="newest">Sort: Newest</option>
+          <option value="popular">Sort: Best Selling</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="name_asc">Name: A–Z</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-bold">Catalog</h2>
+        <span id="results-count" class="text-sm muted-text">Loading...</span>
+      </div>
+
+      <!-- Skeleton Loading -->
+      <div id="catalog-loading" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="h-72 rounded-2xl skeleton"></div>
+        <div class="h-72 rounded-2xl skeleton"></div>
+        <div class="h-72 rounded-2xl skeleton"></div>
+        <div class="h-72 rounded-2xl skeleton"></div>
+      </div>
+
+      <!-- Live Product Grid -->
+      <div id="product-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- WISHLIST VIEW -->
+    <section id="view-wishlist" class="hidden space-y-5">
+      <h2 class="text-2xl font-bold">Your Wishlist</h2>
+      <div id="wishlist-grid" class="grid sm:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ORDERS VIEW -->
+    <section id="view-orders" class="hidden space-y-5">
+      <h2 class="text-2xl font-bold">Order History &amp; Tracking</h2>
+      <div id="orders-list" class="space-y-4"></div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="view-profile" class="hidden max-w-xl">
+      <div class="card-surface rounded-2xl p-6 space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold">Customer Profile</h2>
+          <p class="text-xs muted-text mt-1">Member since: <span id="prof-joined">—</span></p>
+        </div>
+        <form id="profile-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Full Name</label>
+            <input id="prof-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Email Address</label>
+            <input id="prof-email" type="email" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-theme surface-alt text-sm muted-text" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Phone</label>
+            <input id="prof-phone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Shipping Address</label>
+            <input id="prof-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">City</label>
+            <input id="prof-city" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+            Save Changes
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="md:hidden sticky bottom-0 z-30 card-surface border-x-0 border-b-0 grid grid-cols-4 text-xs">
+    <button data-nav="shop" class="py-3 font-medium">Shop</button>
+    <button data-nav="wishlist" class="py-3 font-medium">Wishlist</button>
+    <button data-nav="orders" class="py-3 font-medium">Orders</button>
+    <button data-nav="profile" class="py-3 font-medium">Profile</button>
+  </nav>
+
+  <!-- Footer -->
+  <footer class="border-t border-theme py-6 text-center text-xs muted-text">
+    © 2026 ZENO STORE. Powered by Firebase Authentication, Firestore, Storage &amp; Cloud Functions.
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div id="cart-backdrop" class="hidden fixed inset-0 bg-black/50 z-50"></div>
+  <aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md card-surface z-50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 border-b border-theme flex items-center justify-between">
+      <h3 class="font-bold text-lg">Shopping Cart</h3>
+      <button id="close-cart-btn" class="w-8 h-8 rounded-lg surface-alt">✕</button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    <div id="cart-summary" class="p-4 border-t border-theme"></div>
+  </aside>
+
+  <!-- Product Detail Modal -->
+  <div id="product-modal" class="hidden fixed inset-0 bg-black/60 z-50 items-center justify-center p-4">
+    <div class="card-surface rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 relative fade-in">
+      <button data-close-modal="product-modal" class="absolute top-4 right-4 w-9 h-9 rounded-full surface-alt">✕</button>
+      <div id="product-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 bg-black/60 z-50 items-center justify-center p-4">
+    <div class="card-surface rounded-3xl max-w-md w-full p-6 relative fade-in">
+      <button data-close-modal="auth-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full surface-alt">✕</button>
+      <h3 id="auth-title" class="text-xl font-bold mb-4">Sign In</h3>
+      <form id="auth-form" data-mode="login" class="space-y-3">
+        <div id="auth-name-wrap" class="hidden">
+          <label class="block text-xs font-semibold mb-1">Full Name</label>
+          <input id="auth-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Email</label>
+          <input id="auth-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password</label>
+          <input id="auth-password" type="password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+        </div>
+        <div id="auth-phone-wrap" class="hidden">
+          <label class="block text-xs font-semibold mb-1">Phone (optional)</label>
+          <input id="auth-phone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+        </div>
+        <button id="auth-submit" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">
+          Sign In
+        </button>
+      </form>
+      <button id="auth-switch" class="mt-4 w-full text-center text-xs text-indigo-600 dark:text-indigo-400 font-medium hover:underline">
+        New here? Create an account
+      </button>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="hidden fixed inset-0 bg-black/60 z-50 items-center justify-center p-4">
+    <div class="card-surface rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 relative fade-in">
+      <button data-close-modal="checkout-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full surface-alt">✕</button>
+      <h3 class="text-xl font-bold mb-1">Secure Checkout</h3>
+      <p class="text-xs muted-text mb-4">Prices, stock &amp; order totals are verified server-side.</p>
+      <form id="checkout-form" class="space-y-3">
+        <div id="checkout-shipping-fields" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Recipient Name</label>
+            <input id="co-name" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Phone Number</label>
+            <input id="co-phone" type="tel" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Delivery Address</label>
+            <input id="co-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">City / Province</label>
+            <input id="co-city" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Payment Method</label>
+          <select id="co-payment" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm">
+            <option value="cod">Cash on Delivery</option>
+            <option value="bank_transfer">Bank Transfer (Manual Verification)</option>
+            <option value="card_pending">Card Payment (Pending Verification)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Order Notes (optional)</label>
+          <textarea id="co-notes" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-theme card-surface text-sm"></textarea>
+        </div>
+        <div class="pt-3 border-t border-theme flex items-center justify-between font-bold">
+          <span>Estimated Total</span>
+          <span id="co-total">$0.00</span>
+        </div>
+        <button id="co-submit" type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">
+          Place Order
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./js/store.js"></script>
+</body>
+</html>

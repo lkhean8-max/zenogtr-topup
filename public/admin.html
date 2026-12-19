@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZENO STORE — Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="min-h-screen">
+  <!-- Admin Login Gate -->
+  <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card-surface rounded-3xl max-w-md w-full p-8 shadow-xl space-y-5">
+      <div class="flex items-center gap-3">
+        <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-xl">Z</span>
+        <div>
+          <h1 class="text-xl font-extrabold">ZENO STORE Admin</h1>
+          <p class="text-xs muted-text">Authorized administrators only</p>
+        </div>
+      </div>
+      <form id="admin-login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Admin Email</label>
+          <input id="admin-login-email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Password</label>
+          <input id="admin-login-password" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">
+          Sign In to Dashboard
+        </button>
+      </form>
+      <a href="/index.html" class="block text-center text-xs muted-text hover:text-indigo-600">← Back to Storefront</a>
+    </div>
+  </div>
+
+  <!-- Admin Application -->
+  <div id="admin-app" class="hidden min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="w-64 shrink-0 card-surface border-y-0 border-l-0 hidden md:flex flex-col p-4">
+      <div class="flex items-center gap-2.5 px-2 pb-5 border-b border-theme">
+        <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center">Z</span>
+        <div>
+          <div class="font-extrabold text-sm">ZENO ADMIN</div>
+          <div id="admin-email-label" class="text-[11px] muted-text truncate max-w-[160px]"></div>
+        </div>
+      </div>
+      <nav class="mt-4 space-y-1 flex-1">
+        <button data-tab-btn="overview" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium bg-indigo-600 text-white">Overview</button>
+        <button data-tab-btn="products" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80">Products &amp; Categories</button>
+        <button data-tab-btn="orders" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80">Orders</button>
+        <button data-tab-btn="customers" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80">Customers</button>
+        <button data-tab-btn="analytics" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80">Financial Analytics</button>
+        <button data-tab-btn="settings" class="w-full text-left px-3.5 py-2.5 rounded-xl text-sm font-medium hover:opacity-80">Settings</button>
+      </nav>
+      <div class="pt-4 border-t border-theme space-y-2">
+        <a href="/index.html" class="block px-3.5 py-2 rounded-xl surface-alt text-center text-xs font-semibold">View Storefront</a>
+        <button id="admin-logout" class="w-full px-3.5 py-2 rounded-xl border border-theme text-xs font-semibold text-rose-500">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-16 card-surface border-x-0 border-t-0 px-6 flex items-center justify-between">
+        <h2 class="font-bold text-lg">Dashboard</h2>
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle" class="w-9 h-9 rounded-xl surface-alt text-sm">◐</button>
+        </div>
+      </header>
+
+      <!-- Mobile Tabs -->
+      <div class="md:hidden flex gap-2 overflow-x-auto px-4 py-2 border-b border-theme">
+        <button data-tab-btn="overview" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white whitespace-nowrap">Overview</button>
+        <button data-tab-btn="products" class="px-3 py-1.5 rounded-lg text-xs font-semibold surface-alt whitespace-nowrap">Products</button>
+        <button data-tab-btn="orders" class="px-3 py-1.5 rounded-lg text-xs font-semibold surface-alt whitespace-nowrap">Orders</button>
+        <button data-tab-btn="customers" class="px-3 py-1.5 rounded-lg text-xs font-semibold surface-alt whitespace-nowrap">Customers</button>
+        <button data-tab-btn="analytics" class="px-3 py-1.5 rounded-lg text-xs font-semibold surface-alt whitespace-nowrap">Analytics</button>
+        <button data-tab-btn="settings" class="px-3 py-1.5 rounded-lg text-xs font-semibold surface-alt whitespace-nowrap">Settings</button>
+      </div>
+
+      <main class="p-6 space-y-6 flex-1 overflow-y-auto">
+        <!-- OVERVIEW -->
+        <section data-tab-panel="overview" class="space-y-6">
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Total Users</div><div id="kpi-users" class="text-3xl font-extrabold mt-1">0</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Total Customers</div><div id="kpi-customers" class="text-3xl font-extrabold mt-1">0</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Total Products</div><div id="kpi-products" class="text-3xl font-extrabold mt-1">0</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Total Orders</div><div id="kpi-orders" class="text-3xl font-extrabold mt-1">0</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Pending Orders</div><div id="kpi-pending" class="text-3xl font-extrabold mt-1 text-amber-500">0</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Completed Orders</div><div id="kpi-completed" class="text-3xl font-extrabold mt-1 text-emerald-500">0</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Confirmed Revenue</div><div id="kpi-revenue" class="text-2xl font-extrabold mt-1 text-indigo-600">$0.00</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Product Costs</div><div id="kpi-cost" class="text-2xl font-extrabold mt-1">$0.00</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Estimated Profit</div><div id="kpi-profit" class="text-2xl font-extrabold mt-1 text-emerald-600">$0.00</div></div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-6">
+            <div class="card-surface rounded-2xl p-5">
+              <h3 class="font-bold text-sm mb-3">Monthly Confirmed Sales</h3>
+              <div class="relative h-64"><canvas id="chart-monthly"></canvas></div>
+            </div>
+            <div class="card-surface rounded-2xl p-5">
+              <h3 class="font-bold text-sm mb-3">Daily Confirmed Revenue</h3>
+              <div class="relative h-64"><canvas id="chart-daily"></canvas></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PRODUCTS & CATEGORIES -->
+        <section data-tab-panel="products" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-xl font-bold">Product Management</h3>
+            <button id="btn-add-product" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">
+              + Add Product
+            </button>
+          </div>
+
+          <div class="grid lg:grid-cols-4 gap-6">
+            <div class="lg:col-span-3 card-surface rounded-2xl overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="surface-alt text-xs uppercase muted-text">
+                  <tr>
+                    <th class="px-4 py-3">Product</th>
+                    <th class="px-4 py-3 text-right">Price</th>
+                    <th class="px-4 py-3 text-right">Cost</th>
+                    <th class="px-4 py-3 text-right">Stock</th>
+                    <th class="px-4 py-3 text-center">Status</th>
+                    <th class="px-4 py-3 text-right">Sold</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="card-surface rounded-2xl p-5 space-y-4">
+              <h4 class="font-bold text-sm">Categories</h4>
+              <form id="category-form" class="flex gap-2">
+                <input id="new-category-name" type="text" placeholder="New category" required
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-theme card-surface text-xs" />
+                <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Add</button>
+              </form>
+              <div id="category-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ORDERS -->
+        <section data-tab-panel="orders" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h3 class="text-xl font-bold">Order Management</h3>
+            <div class="flex flex-wrap gap-2">
+              <input id="order-search" type="search" placeholder="Search order # or customer..."
+                class="px-3.5 py-2 rounded-xl border border-theme card-surface text-xs" />
+              <select id="order-filter" class="px-3 py-2 rounded-xl border border-theme card-surface text-xs">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="accepted">Accepted</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="rejected">Rejected</option>
+              </select>
+              <button id="btn-export-csv" class="px-3.5 py-2 rounded-xl surface-alt text-xs font-semibold">Export CSV</button>
+            </div>
+          </div>
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="surface-alt text-xs uppercase muted-text">
+                <tr>
+                  <th class="px-4 py-3">Order</th>
+                  <th class="px-4 py-3">Customer</th>
+                  <th class="px-4 py-3">Items</th>
+                  <th class="px-4 py-3 text-right">Total</th>
+                  <th class="px-4 py-3 text-center">Payment</th>
+                  <th class="px-4 py-3 text-center">Status</th>
+                  <th class="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- CUSTOMERS -->
+        <section data-tab-panel="customers" class="hidden space-y-4">
+          <h3 class="text-xl font-bold">Registered Customers</h3>
+          <p class="text-xs muted-text">Passwords and authentication tokens are never stored or displayed here.</p>
+          <div class="card-surface rounded-2xl overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="surface-alt text-xs uppercase muted-text">
+                <tr>
+                  <th class="px-4 py-3">Name</th>
+                  <th class="px-4 py-3">Email</th>
+                  <th class="px-4 py-3">Registered</th>
+                  <th class="px-4 py-3">Role</th>
+                  <th class="px-4 py-3 text-right">Total Spent</th>
+                  <th class="px-4 py-3 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="customers-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- FINANCIAL ANALYTICS -->
+        <section data-tab-panel="analytics" class="hidden space-y-6">
+          <h3 class="text-xl font-bold">Financial Analytics</h3>
+          <p class="text-xs muted-text">Formula: Profit = Confirmed Revenue − Product Cost − Applicable Expenses (only completed &amp; paid orders).</p>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Total Sales (Active Orders)</div><div id="fin-sales" class="text-2xl font-extrabold mt-1">$0.00</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Confirmed Revenue (Paid &amp; Completed)</div><div id="fin-revenue" class="text-2xl font-extrabold mt-1 text-indigo-600">$0.00</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Product Costs</div><div id="fin-cost" class="text-2xl font-extrabold mt-1">$0.00</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Applicable Expenses</div><div id="fin-expenses" class="text-2xl font-extrabold mt-1">$0.00</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Gross Profit</div><div id="fin-profit" class="text-2xl font-extrabold mt-1 text-emerald-600">$0.00</div></div>
+            <div class="card-surface rounded-2xl p-5"><div class="text-xs muted-text">Pending Payments</div><div id="fin-pending-pay" class="text-2xl font-extrabold mt-1 text-amber-500">$0.00</div></div>
+          </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section data-tab-panel="settings" class="hidden max-w-xl">
+          <div class="card-surface rounded-2xl p-6 space-y-4">
+            <h3 class="text-xl font-bold">Store Settings</h3>
+            <form id="settings-form" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold mb-1">Store Name</label>
+                <input id="set-store-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">Currency</label>
+                <select id="set-currency" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm">
+                  <option value="USD">USD ($)</option>
+                  <option value="KHR">KHR (៛)</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Shipping Fee (Physical)</label>
+                  <input id="set-shipping" type="number" step="0.01" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold mb-1">Tax Rate (%)</label>
+                  <input id="set-tax" type="number" step="0.01" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-theme card-surface text-sm" />
+                </div>
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Save Settings</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add/Edit Product Modal -->
+  <div id="product-modal" class="hidden fixed inset-0 bg-black/60 z-50 items-center justify-center p-4">
+    <div class="card-surface rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 relative">
+      <button id="close-prod-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full surface-alt">✕</button>
+      <h3 id="prod-modal-title" class="text-xl font-bold mb-4">Add Product</h3>
+      <form id="product-form" class="space-y-4">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Product Name</label>
+            <input id="prod-name" type="text" required class="w-full px-3.5 py-2 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">SKU</label>
+            <input id="prod-sku" type="text" class="w-full px-3.5 py-2 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Product Type</label>
+            <select id="prod-type" class="w-full px-3.5 py-2 rounded-xl border border-theme card-surface text-sm">
+              <option value="physical">Physical</option>
+              <option value="digital">Digital</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Category</label>
+            <select id="prod-category" class="w-full px-3.5 py-2 rounded-xl border border-theme card-surface text-sm"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Selling Price</label>
+            <input id="prod-price" type="number" step="0.01" min="0" required class="w-full px-3 py-2 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Purchase Cost</label>
+            <input id="prod-cost" type="number" step="0.01" min="0" required class="w-full px-3 py-2 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Stock Qty</label>
+            <input id="prod-stock" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-theme card-surface text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Upload Images (Multiple allowed)</label>
+          <input id="prod-images-input" type="file" accept="image/*" multiple class="w-full text-xs" />
+          <div id="prod-image-previews" class="flex flex-wrap gap-2 mt-2"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Description</label>
+          <textarea id="prod-desc" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-theme card-surface text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Specifications (one per line, format: <code>Key: Value</code>)</label>
+          <textarea id="prod-specs" rows="3" placeholder="Brand: Sony&#10;Warranty: 12 Months" class="w-full px-3.5 py-2 rounded-xl border border-theme card-surface text-sm"></textarea>
+        </div>
+        <label class="flex items-center gap-2 text-sm">
+          <input id="prod-enabled" type="checkbox" checked />
+          <span>Enabled (visible on customer website immediately)</span>
+        </label>
+        <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm">
+          Save Product
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./js/admin.js"></script>
+</body>
+</html>
