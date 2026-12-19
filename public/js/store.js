@@ -275,7 +275,7 @@ function renderProducts() {
       const wished = state.wishlist.has(p.id);
       const outOfStock = p.type === "physical" && Number(p.stock || 0) <= 0;
       return `
-      <article class="product-card card-surface rounded-2xl overflow-hidden flex flex-col">
+      <article class="product-card reveal card-surface rounded-2xl overflow-hidden flex flex-col">
         <div class="relative aspect-[4/3] surface-alt overflow-hidden cursor-pointer" data-open-product="${escapeHtml(p.id)}">
           ${
             img
@@ -333,6 +333,7 @@ function renderProducts() {
   grid.querySelectorAll("[data-add-cart]").forEach((btn) =>
     btn.addEventListener("click", () => addToCart(btn.dataset.addCart, 1))
   );
+  observeReveal();
 }
 
 function openProductModal(productId) {
@@ -393,6 +394,7 @@ function openProductModal(productId) {
           ${p.type === "digital" ? "Digital product — available immediately" : outOfStock ? "Currently out of stock" : `${p.stock} units available`}
         </div>
         <p class="text-sm muted-text mt-4 leading-relaxed whitespace-pre-line">${escapeHtml(p.description || "No description provided.")}</p>
+        ${p.digitalCode ? `<div class="mt-4 rounded-2xl border border-indigo-500/30 bg-slate-950 text-emerald-300 p-3.5 space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Digital Code / Config</span><button id="copy-digital-code" type="button" class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold">Copy Code</button></div><pre class="code-box text-xs leading-relaxed whitespace-pre-wrap m-0">${escapeHtml(p.digitalCode)}</pre></div>` : ""}
         ${
           specs.length
             ? `<div class="mt-5">
@@ -402,7 +404,7 @@ function openProductModal(productId) {
                     .map(
                       ([k, v]) => `<div class="px-3 py-2 flex justify-between gap-4 text-sm">
                         <span class="muted-text">${escapeHtml(k)}</span>
-                        <span class="font-medium text-right">${escapeHtml(v)}</span>
+                        <span class="font-medium text-right break-all">${escapeHtml(v)}</span>
                       </div>`
                     )
                     .join("")}
@@ -446,6 +448,7 @@ function openProductModal(productId) {
     closeModal("product-modal");
   });
 
+  document.getElementById("copy-digital-code")?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(p.digitalCode || ""); } catch(_) { const ta = document.createElement("textarea"); ta.value = p.digitalCode || ""; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); } showToast("Code copied!", "success"); });
   document.getElementById("detail-wish")?.addEventListener("click", () => {
     toggleWishlist(p.id);
     const btn = document.getElementById("detail-wish");
@@ -822,7 +825,7 @@ function renderAuthControls() {
   if (!box) return;
   if (state.user) {
     box.innerHTML = `
-      <button id="nav-profile" class="px-3 py-2 rounded-xl surface-alt text-xs font-semibold hover:opacity-80">
+      <button id="nav-profile" class="hidden sm:inline-flex px-2.5 py-2 rounded-xl surface-alt text-xs font-semibold hover:opacity-80">
         ${escapeHtml(state.profile?.name || state.user.displayName || "Account")}
       </button>
       <button id="nav-logout" class="px-3 py-2 rounded-xl border border-theme text-xs font-semibold hover:opacity-80">
@@ -960,3 +963,5 @@ function bindUI() {
   document.getElementById("checkout-form")?.addEventListener("submit", handleCheckoutSubmit);
   document.getElementById("profile-form")?.addEventListener("submit", handleProfileSave);
 }
+
+function observeReveal(){const els=document.querySelectorAll(".reveal:not(.visible)");if(!("IntersectionObserver" in window)){els.forEach(e=>e.classList.add("visible"));return;}const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");io.unobserve(e.target);}}),{threshold:0.08});els.forEach(e=>io.observe(e));}

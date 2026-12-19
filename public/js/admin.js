@@ -370,6 +370,7 @@ function openProductModal(productId = null) {
     document.getElementById("prod-cost").value = p.costPrice ?? 0;
     document.getElementById("prod-stock").value = p.stock ?? 0;
     document.getElementById("prod-enabled").checked = p.enabled !== false;
+    document.getElementById("prod-digital-code").value = p.digitalCode || "";
     document.getElementById("prod-desc").value = p.description || "";
     document.getElementById("prod-specs").value = p.specifications
       ? Object.entries(p.specifications).map(([k, v]) => `${k}: ${v}`).join("\n")
@@ -448,10 +449,7 @@ async function handleProductSubmit(e) {
     .getElementById("prod-specs")
     .value.split("\n")
     .forEach((line) => {
-      const idx = line.indexOf(":");
-      if (idx > 0) {
-        specs[line.slice(0, idx).trim()] = line.slice(idx + 1).trim();
-      }
+      if (line.includes("://")) { specs["Config"] = line.trim(); } else { const idx = line.indexOf(":"); if (idx > 0) specs[line.slice(0, idx).trim()] = line.slice(idx + 1).trim(); }
     });
 
   const payload = {
@@ -464,6 +462,7 @@ async function handleProductSubmit(e) {
     costPrice: Number(document.getElementById("prod-cost").value || 0),
     stock: Math.max(0, Math.floor(Number(document.getElementById("prod-stock").value || 0))),
     enabled: document.getElementById("prod-enabled").checked,
+    digitalCode: (document.getElementById("prod-digital-code")?.value || "").trim(),
     description: document.getElementById("prod-desc").value.trim(),
     specifications: specs,
     images: state.uploadedImages,

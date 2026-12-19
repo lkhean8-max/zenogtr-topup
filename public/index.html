@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="stylesheet" href="./css/styles.css?v=4" />
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Config Warning Banner -->
@@ -19,10 +19,10 @@
 
   <!-- Navbar -->
   <header class="sticky top-0 z-40 card-surface border-x-0 border-t-0 backdrop-blur-md bg-opacity-90">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 overflow-hidden">
       <button data-nav="shop" class="flex items-center gap-2.5 shrink-0">
         <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white font-extrabold flex items-center justify-center text-lg">Z</span>
-        <span id="brand-name" class="font-extrabold text-lg tracking-tight">ZENO STORE</span>
+        <span id="brand-name" class="font-extrabold text-sm sm:text-lg tracking-tight truncate max-w-[110px] sm:max-w-none">ZENO STORE</span>
       </button>
 
       <nav class="hidden md:flex items-center gap-1">
@@ -267,6 +267,6 @@
     </div>
   </div>
 
-  <script type="module" src="./js/store.js?v=2"></script>
+  <script type="module" src="./js/store.js?v=4"></script>
 </body>
 </html>
