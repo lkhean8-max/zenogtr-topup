@@ -783,13 +783,34 @@ function renderOrdersView() {
               </div>`
             : `<div class="my-2 text-xs text-rose-500 font-medium">Order status: ${escapeHtml(o.status)}</div>`
         }
-        <div class="pt-3 border-t border-theme flex justify-between items-center text-sm">
+        <div class="pt-3 border-t border-theme flex flex-wrap justify-between items-center gap-2 text-sm">
           <span class="muted-text">Method: ${escapeHtml((o.paymentMethod || "").replace("_", " "))}</span>
-          <span class="font-bold text-base">Total: ${formatMoney(o.total, state.settings.currency)}</span>
+          <div class="flex items-center gap-3">
+            <span class="font-bold text-base">Total: ${formatMoney(o.total, state.settings.currency)}</span>
+            <button data-buy-again="${escapeHtml(o.id)}" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+              Buy Again
+            </button>
+          </div>
         </div>
       </div>`;
     })
     .join("");
+
+  container.querySelectorAll("[data-buy-again]").forEach((btn) =>
+    btn.addEventListener("click", async () => {
+      const ord = state.orders.find((x) => x.id === btn.dataset.buyAgain);
+      if (!ord || !Array.isArray(ord.items) || !ord.items.length) return;
+      let added = 0;
+      for (const item of ord.items) {
+        if (state.products.find((pr) => pr.id === item.productId)) {
+          await addToCart(item.productId, Number(item.quantity || 1));
+          added++;
+        }
+      }
+      if (added > 0) openCart();
+      else showToast("Items from this order are no longer available.", "warning");
+    })
+  );
 }
 
 function renderProfileView() {
