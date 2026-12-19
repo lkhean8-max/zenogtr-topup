@@ -14,7 +14,7 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-import { db, functions, isFirebaseConfigured } from "./firebase-config.js";
+import { db, functions, isFirebaseConfigured } from "./firebase-config.js?v=2";
 import {
   registerCustomer,
   loginUser,
@@ -130,7 +130,7 @@ function subscribePublicCatalog() {
       if (grid && !isFirebaseConfigured) {
         grid.innerHTML = emptyStateHtml(
           "Firebase is not configured yet",
-          "Update public/js/firebase-config.js with your Firebase project credentials to load real-time products."
+          "Update public/j./firebase-config.js?v=2 with your Firebase project credentials to load real-time products."
         );
       }
     }

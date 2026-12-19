@@ -21,7 +21,7 @@ import {
   getDownloadURL,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
-import { db, storage, functions } from "./firebase-config.js";
+import { db, storage, functions } from "./firebase-config.js?v=2";
 import { loginUser, logoutUser, verifyIsAdmin, watchAuth } from "./auth.js";
 import {
   escapeHtml,

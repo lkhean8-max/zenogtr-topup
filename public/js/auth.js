@@ -14,7 +14,7 @@ import {
   setDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import { auth, db } from "./firebase-config.js";
+import { auth, db } from "./firebase-config.js?v=2";
 
 export async function registerCustomer({ name, email, password, phone = "" }) {
   if (!name?.trim() || !email?.trim() || !password || password.length < 6) {
